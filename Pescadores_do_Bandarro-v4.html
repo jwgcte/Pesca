@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pescadores do Bandarro</title>
+<link id="pwa-manifest" rel="manifest">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:#09151d;color:#f8fafc;min-height:100vh;padding:12px 12px 76px}
+.app-bar{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(56,189,248,.2);padding:12px 14px;margin:-12px -12px 12px;display:flex;justify-content:space-between;align-items:center}
+.app-bar-title{font-size:1.08rem;font-weight:800;color:#38bdf8}
+.btn-top{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:18px;padding:7px 13px;font-size:.76rem;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(34,197,94,.3)}
+.container{max-width:760px;margin:0 auto}
+.status-banner{display:none;padding:9px;border-radius:10px;font-size:.8rem;margin-bottom:10px;text-align:center;font-weight:600}
+.status-offline{background:rgba(245,158,11,.2);border:1px solid #f59e0b;color:#fcd34d}
+.status-online{background:rgba(16,185,129,.15);border:1px solid #10b981;color:#6ee7b7}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:.72rem;color:#94a3b8;font-weight:700;text-transform:uppercase}
+select,input{width:100%;padding:11px;font-size:.92rem;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:#132232;color:#fff;outline:none}
+select:focus,input:focus{border-color:#38bdf8}
+select option,select optgroup{background:#0f172a;color:#fff}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1)}
+.full{grid-column:1/-1}
+.btn-main{width:100%;padding:13px;font-size:.98rem;font-weight:700;border:none;border-radius:11px;background:linear-gradient(90deg,#0284c7,#0ea5e9);color:#fff;cursor:pointer;margin-bottom:14px}
+.tab{display:none}.tab.active{display:block}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.card{background:#132232;border-radius:13px;padding:13px;margin-bottom:11px;border:1px solid rgba(255,255,255,.08)}
+.sum-grid .card{margin-bottom:0;text-align:center;padding:11px 6px}
+.card h3{font-size:.9rem;margin-bottom:9px;color:#7dd3fc}
+.sum-grid .card h3{font-size:.7rem;color:#94a3b8;text-transform:uppercase;margin-bottom:5px}
+.rating{font-size:2.1rem;font-weight:800;line-height:1.1}
+.r-lbl{font-size:.82rem;font-weight:700;margin-top:2px}
+.w-big{font-size:1.2rem;font-weight:700}
+.info{font-size:.78rem;line-height:1.4;color:#e2e8f0}
+.chart-wrap{width:100%;overflow-x:auto}
+svg.chart-svg{width:100%;min-width:540px;height:210px;display:block}
+.legend{display:flex;justify-content:center;gap:14px;font-size:.76rem;margin-top:6px}
+.hours{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.hbox{background:rgba(14,165,233,.14);border:1px solid rgba(56,189,248,.3);border-radius:9px;padding:8px 5px;text-align:center}
+.hbox.m{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.35)}
+.hbox.m strong{color:#fde047}.hbox strong{display:block;font-size:.88rem;color:#38bdf8}.hbox span{font-size:.72rem;color:#cbd5e1}
+.tips{font-size:.86rem;line-height:1.5;color:#e2e8f0}.tips ul{margin-left:16px}
+.row-btns{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.btn-sm{flex:1;padding:10px;font-size:.82rem;font-weight:700;border:none;border-radius:9px;cursor:pointer;text-align:center;text-decoration:none;color:#fff;min-width:95px}
+.bg-teal{background:#0d9488}.bg-blue{background:#2563eb}.bg-green{background:#16a34a}.bg-amber{background:#d97706}.bg-purple{background:#7c3aed}
+.bg-del{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.4);flex:0}
+.item-box{background:#0f172a;padding:11px;border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.07);font-size:.84rem}
+.compass-box{background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;display:none}
+.arrow{font-size:2.6rem;display:inline-block;transition:transform .2s ease;color:#4ade80}
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-pill{background:#0f172a;padding:9px;border-radius:9px;text-align:center;border:1px solid rgba(56,189,248,.2)}
+.stat-pill strong{display:block;font-size:1.15rem;color:#38bdf8}
+.stat-pill span{font-size:.7rem;color:#94a3b8;text-transform:uppercase}
+.cam-preview{width:100%;max-height:380px;object-fit:contain;border-radius:10px;margin-top:10px;border:1px solid rgba(56,189,248,.3);display:none;background:#000}
+.step-card{background:#0f172a;border-left:4px solid #38bdf8;padding:11px;border-radius:8px;margin-bottom:8px;font-size:.84rem;line-height:1.45}
+.step-card strong{color:#fde047}
+.path-box{background:#09151d;border:1px dashed #38bdf8;padding:9px;border-radius:8px;font-family:monospace;font-size:.75rem;color:#7dd3fc;word-break:break-all;margin:8px 0}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#0f172a;border-top:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(5,1fr);z-index:100}
+.nav-btn{background:none;border:none;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.66rem;font-weight:700;cursor:pointer}
+.nav-btn span.ic{font-size:1.15rem}.nav-btn.active{color:#38bdf8}
+@media(max-width:520px){.grid-2,.sum-grid,.hours{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app-bar">
+  <div class="app-bar-title">🎣 Pescadores do Bandarro</div>
+  <button class="btn-top" onclick="acionarInstalacao()">📲 Instalar App</button>
+</div>
+
+<div class="container">
+  <div id="statusBanner" class="status-banner"></div>
+
+  <!-- ABA 1: PREVISÃO -->
+  <div id="aba-prev" class="tab active">
+    <div class="grid-2">
+      <div class="fg"><label>📍 Ponto de Pesca / Barragem</label><select id="localSelect" onchange="toggleCity()"></select></div>
+      <div class="fg"><label>🐟 Espécie-Alvo</label>
+        <select id="especieSelect">
+          <option value="tucunare">Tucunaré</option>
+          <option value="traira">Traíra</option>
+          <option value="dourado">Dourado</option>
+          <option value="tilapia">Tilápia</option>
+        </select>
+      </div>
+      <div class="fg"><label>🌊 Ambiente</label>
+        <select id="ambienteSelect">
+          <option value="barragem">Barragem / Represa</option>
+          <option value="rio">Rio / Correnteza</option>
+          <option value="lagoa">Lagoa / Açude</option>
+        </select>
+      </div>
+      <div class="fg"><label>📅 Data</label><input type="date" id="data"></div>
+      <div class="fg full" id="cityBox" style="display:none"><label>🔍 Buscar Cidade (Online)</label><input type="text" id="cityInput" placeholder="Ex: Palmas, Três Marias..."></div>
+    </div>
+    <button class="btn-main" onclick="iniciarPrevisao()">Analisar Condições e Gráfico</button>
+    <div id="loading" style="display:none;text-align:center;color:#7dd3fc;padding:12px">⏳ Calculando...</div>
+
+    <div id="resultado" style="display:none">
+      <div class="sum-grid">
+        <div class="card"><h3>ÍNDICE</h3><div class="rating" id="notaDia">--</div><div class="r-lbl" id="classDia">--</div></div>
+        <div class="card"><h3>TEMPO</h3><div class="w-big" id="tempDia">--</div><div class="info" id="climaDesc">--</div><div class="info" id="ventoChuva">--</div></div>
+        <div class="card"><h3>SOL E LUA</h3><div class="info" id="solInfo">--</div><div class="info" id="luaInfo" style="margin-top:3px">--</div></div>
+      </div>
+
+      <div class="card">
+        <h3>⏰ Melhores Janelas</h3>
+        <div style="font-size:.74rem;color:#94a3b8;font-weight:700;margin-bottom:5px">🌅 MANHÃ (05H – 11H59)</div>
+        <div class="hours" id="hManha"></div>
+        <div style="font-size:.74rem;color:#94a3b8;font-weight:700;margin-bottom:5px">🌇 TARDE / NOITE (12H – 23H59)</div>
+        <div class="hours" id="hTarde"></div>
+      </div>
+
+      <div class="card">
+        <h3>📈 Atividade x Pressão (24h)</h3>
+        <div class="chart-wrap" id="chartContainer"></div>
+        <div class="legend">
+          <span style="color:#38bdf8">■ Atividade (%)</span>
+          <span style="color:#fb923c">--- Pressão (hPa)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🧭 Barômetro e Estratégia</h3>
+        <div class="tips" id="analiseTexto"></div>
+        <div class="row-btns">
+          <button class="btn-sm bg-green" onclick="compartilharPrevisaoWhatsApp()">📲 Enviar Previsão no WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 2: CÂMERA COM CARIMBO GPS -->
+  <div id="aba-cam" class="tab">
+    <div class="card">
+      <h3>📸 Foto do Peixe com Carimbo GPS</h3>
+      <p class="info" style="margin-bottom:10px">Tire a foto ou escolha da galeria. O app grava automaticamente o carimbo oficial <strong>Pescadores do Bandarro</strong> com GPS, data, hora, barragem e pressão.</p>
+      <div class="grid-2">
+        <div class="fg"><label>Espécie / Peso (Opcional)</label><input type="text" id="camInfoPeixe" placeholder="Ex: Tucunaré 2,1 kg"></div>
+        <div class="fg"><label>Isca Utilizada (Opcional)</label><input type="text" id="camInfoIsca" placeholder="Ex: Zara Osso"></div>
+      </div>
+      <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="processarFotoCarimbo(event)">
+      <div class="row-btns">
+        <button class="btn-sm bg-blue" onclick="abrirCameraComGps()">📷 Tirar Foto Agora</button>
+        <button class="btn-sm bg-teal" onclick="document.getElementById('camInput').click()">🖼️ Escolher da Galeria</button>
+      </div>
+      <div id="camStatus" style="font-size:.78rem;color:#fde047;margin-top:8px"></div>
+      <canvas id="fotoCanvas" style="display:none"></canvas>
+      <img id="fotoPreview" class="cam-preview" alt="Foto carimbada">
+      <div class="row-btns" id="camSaveActions" style="display:none">
+        <a id="btnBaixarFoto" class="btn-sm bg-green" download="pescadores_bandarro_trofeu.jpg">⬇️ Baixar Foto na Galeria</a>
+        <button class="btn-sm bg-purple" onclick="enviarFotoParaDiario()">📓 Salvar no Diário</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3: DIÁRIO DE CAPTURAS -->
+  <div id="aba-diario" class="tab">
+    <div class="stats-bar" id="diarioStats"></div>
+    <div class="card">
+      <h3>📓 Registrar Nova Captura</h3>
+      <div class="grid-2">
+        <div class="fg"><label>Peixe Capturado</label>
+          <select id="capEspecie">
+            <option value="Tucunaré">Tucunaré</option>
+            <option value="Traíra">Traíra</option>
+            <option value="Dourado">Dourado</option>
+            <option value="Tilápia">Tilápia</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+        <div class="fg"><label>Peso / Tamanho</label><input type="text" id="capMedida" placeholder="Ex: 1,8 kg / 42 cm"></div>
+        <div class="fg"><label>Isca Utilizada</label><input type="text" id="capIsca" placeholder="Ex: Zara, Soft Shad"></div>
+        <div class="fg"><label>Cor / Estrutura</label><input type="text" id="capCor" placeholder="Ex: Osso / Galhada"></div>
+      </div>
+      <div class="row-btns">
+        <button class="btn-sm bg-teal" onclick="gpsParaCaptura()">📡 Anexar GPS</button>
+        <button class="btn-sm bg-blue" onclick="salvarCaptura()">💾 Salvar no Diário</button>
+      </div>
+      <div id="capGpsStatus" style="font-size:.76rem;color:#6ee7b7;margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+        <h3 style="margin:0">🏆 Histórico de Capturas</h3>
+        <button class="btn-sm bg-green" style="flex:0;padding:6px 10px;font-size:.74rem" onclick="compartilharDiarioWhatsApp()">📲 Resumo</button>
+      </div>
+      <div id="listaCapturas"></div>
+    </div>
+  </div>
+
+  <!-- ABA 4: MEUS GPS & BÚSSOLA OFFLINE -->
+  <div id="aba-gps" class="tab">
+    <div class="compass-box" id="compassBox">
+      <div style="font-size:.76rem;color:#94a3b8;font-weight:700">🧭 NAVEGAÇÃO OFFLINE PARA O PESQUEIRO</div>
+      <div id="compassTarget" style="font-size:1rem;font-weight:800;color:#38bdf8;margin:4px 0">--</div>
+      <div class="arrow" id="compassArrow">⬆️</div>
+      <div id="compassDist" style="font-size:1.3rem;font-weight:800;color:#4ade80;margin:4px 0">Calculando GPS...</div>
+      <div id="compassInfo" style="font-size:.76rem;color:#cbd5e1">Mantenha o celular na horizontal.</div>
+      <button class="btn-sm bg-del" style="margin-top:8px" onclick="pararBussola()">Fechar Bússola</button>
+    </div>
+
+    <div class="card">
+      <h3>📌 Salvar Novo Ponto GPS</h3>
+      <div class="grid-2">
+        <div class="fg full"><label>Nome do Pesqueiro</label><input type="text" id="gpsNome" placeholder="Ex: Grota do Poço do Magro"></div>
+        <div class="fg"><label>Latitude</label><input type="number" step="any" id="gpsLat" placeholder="-14.2889"></div>
+        <div class="fg"><label>Longitude</label><input type="number" step="any" id="gpsLon" placeholder="-42.7350"></div>
+      </div>
+      <div class="row-btns">
+        <button class="btn-sm bg-teal" onclick="capturarGps()">📡 Pegar GPS Agora</button>
+        <button class="btn-sm bg-blue" onclick="salvarGps()">💾 Salvar Ponto</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⭐ Pontos Salvos (Maps & Bússola Offline)</h3>
+      <div id="listaGps"></div>
+    </div>
+  </div>
+
+  <!-- ABA 5: INSTALAR APP & BACKUP -->
+  <div id="aba-app" class="tab">
+    <div class="card">
+      <h3>📲 Instalar Pescadores do Bandarro na Tela Inicial</h3>
+      <button class="btn-main" style="background:linear-gradient(90deg,#16a34a,#22c55e);margin-bottom:10px" onclick="acionarInstalacao()">📲 INSTALAR APLICATIVO AGORA</button>
+      <div id="installFeedback" style="font-size:.82rem;color:#fde047;margin-bottom:10px;font-weight:600"></div>
+
+      <div class="step-card">
+        <strong>1º Passo — Verifique se está no Google Chrome:</strong><br>
+        Se você abriu este arquivo direto pelo <em>WhatsApp</em> ou pelo <em>Gerenciador de Arquivos</em>, a opção de instalar não aparece. Copie o endereço abaixo e cole na barra de endereços do <strong>Google Chrome</strong>:
+        <div class="path-box" id="appUrlBox"></div>
+        <button class="btn-sm bg-teal" style="width:100%" onclick="copiarCaminhoApp()">📋 Copiar Endereço para Colar no Chrome</button>
+      </div>
+
+      <div class="step-card">
+        <strong>2º Passo — Criar o Ícone no Android (No Chrome):</strong><br>
+        Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do Chrome e toque em <strong>"Adicionar à tela inicial"</strong> (ou <em>"Instalar aplicativo"</em>).
+      </div>
+
+      <div class="step-card">
+        <strong>3º Passo — Como achar o arquivo depois:</strong><br>
+        Abra o app <strong>Meus Arquivos / Files</strong> do celular → pasta <strong>Downloads</strong> → toque em <strong>Pescadores_do_Bandarro-v4.html</strong> → escolha abrir com <strong>Chrome</strong>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💾 Backup dos Seus Dados (GPS e Diário)</h3>
+      <p class="info" style="margin-bottom:10px">Salve uma cópia de segurança dos seus pontos GPS e capturas registradas.</p>
+      <div class="row-btns">
+        <button class="btn-sm bg-blue" onclick="exportarBackup()">⬇️ Exportar Backup (.json)</button>
+        <button class="btn-sm bg-amber" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarBackup(event)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-aba-prev" onclick="abrirAba('aba-prev')"><span class="ic">🎣</span><span>Previsão</span></button>
+  <button class="nav-btn" id="nav-aba-cam" onclick="abrirAba('aba-cam')"><span class="ic">📸</span><span>Foto GPS</span></button>
+  <button class="nav-btn" id="nav-aba-diario" onclick="abrirAba('aba-diario')"><span class="ic">📓</span><span>Diário</span></button>
+  <button class="nav-btn" id="nav-aba-gps" onclick="abrirAba('aba-gps')"><span class="ic">🧭</span><span>GPS/Maps</span></button>
+  <button class="nav-btn" id="nav-aba-app" onclick="abrirAba('aba-app')"><span class="ic">📲</span><span>Instalar</span></button>
+</nav>
+
+<script>
+const PONTOS_BASE=[
+  {id:'p1',nome:'Poço do Magro (Guanambi - BA)',lat:-14.2889,lon:-42.7350},
+  {id:'p2',nome:'Barragem de Ceraíma (Guanambi - BA)',lat:-14.2833,lon:-42.7167},
+  {id:'p3',nome:'Barragem de Anagé / Rio Gavião (Anagé / Belo Campo - BA)',lat:-14.6319,lon:-41.1897},
+  {id:'p4',nome:'Barragem de Água Fria II (Vitória da Conquista - BA)',lat:-14.9248,lon:-40.5928},
+  {id:'p5',nome:'Barragem do Apertado (Mucugê / Ibicoara - BA)',lat:-13.0782,lon:-41.4429},
+  {id:'p6',nome:'Barragem da Pedra (Jequié - BA)',lat:-13.8685,lon:-40.2356},
+  {id:'p7',nome:'Barragem do Brumado (Rio de Contas - BA)',lat:-13.6067,lon:-41.8169},
+  {id:'p8',nome:'Caetité - BA',lat:-14.0619,lon:-42.4864},
+  {id:'p9',nome:'Rio São Francisco (Bom Jesus da Lapa - BA)',lat:-13.2575,lon:-43.4186}
+];
+
+const KEY_GPS='bandarro_gps_v4',KEY_CAP='bandarro_cap_v4',KEY_CACHE='bandarro_cache_v4';
+let contextoAtual={local:'Poço do Magro (Guanambi - BA)',pressao:1014,lua:'Lua Cheia',lat:-14.2889,lon:-42.7350,nota:75,sol:'05:20 / 18:18'};
+let capCoordTemp=null,camGpsAtual=null,watchId=null,destinoBussola=null,headingAtual=0,deferredPrompt=null;
+
+const hoje=new Date();
+document.getElementById('data').value=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
+document.getElementById('appUrlBox').textContent=window.location.href;
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+});
+
+async function acionarInstalacao(){
+  abrirAba('aba-app');
+  const fb=document.getElementById('installFeedback');
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const {outcome}=await deferredPrompt.userChoice;
+    deferredPrompt=null;
+    fb.textContent=outcome==='accepted'?'✅ Aplicativo instalado na tela inicial!':'⚠️ Instalação cancelada.';
+    return;
+  }
+  if(window.matchMedia('(display-mode: standalone)').matches){
+    fb.textContent='✅ O aplicativo Pescadores do Bandarro já está instalado!';
+    return;
+  }
+  if(window.location.protocol==='file:'||window.location.protocol==='content:'){
+    fb.innerHTML='⚠️ Como você abriu o arquivo direto da pasta Downloads, o Android bloqueia o botão automático. Siga o <strong>1º e 2º Passo</strong> abaixo (toque nos 3 pontinhos ⋮ do Chrome → "Adicionar à tela inicial").';
+  }else{
+    fb.innerHTML='ℹ️ Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do Chrome e selecione <strong>"Adicionar à tela inicial"</strong>.';
+  }
+}
+
+function copiarCaminhoApp(){
+  const url=window.location.href;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>alert('Endereço copiado! Agora abra o Google Chrome, cole na barra de endereços e toque nos 3 pontinhos (⋮) -> Adicionar à tela inicial.'));
+  }else{
+    const inp=document.createElement('input');inp.value=url;document.body.appendChild(inp);inp.select();document.execCommand('copy');document.body.removeChild(inp);
+    alert('Endereço copiado! Cole na barra de endereços do Google Chrome.');
+  }
+}
+
+(function(){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><text x="96" y="128" font-size="105" text-anchor="middle">🎣</text></svg>`;
+  const m={name:'Pescadores do Bandarro',short_name:'Pescadores do Bandarro',start_url:'.',display:'standalone',background_color:'#09151d',theme_color:'#0f172a',icons:[{src:'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg))),sizes:'192x192',type:'image/svg+xml'}]};
+  document.getElementById('pwa-manifest').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+})();
+
+function abrirAba(id){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const b=document.getElementById('nav-'+id);if(b)b.classList.add('active');
+  if(id==='aba-diario')renderDiario();
+  if(id==='aba-gps')renderGps();
+}
+
+function getStorage(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function setStorage(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+function carregarLocais(selId){
+  const sel=document.getElementById('localSelect'),favs=getStorage(KEY_GPS);
+  sel.innerHTML='';
+  if(favs.length){
+    const g=document.createElement('optgroup');g.label='⭐ Meus Pontos GPS';
+    favs.forEach(p=>{const o=document.createElement('option');o.value=`${p.lat},${p.lon}|${p.nome}`;o.dataset.id=p.id;o.textContent='⭐ '+p.nome;g.appendChild(o)});
+    sel.appendChild(g);
+  }
+  const g2=document.createElement('optgroup');g2.label='📍 Barragens e Locais';
+  PONTOS_BASE.forEach(p=>{const o=document.createElement('option');o.value=`${p.lat},${p.lon}|${p.nome}`;o.dataset.id=p.id;o.textContent=p.nome;g2.appendChild(o)});
+  sel.appendChild(g2);
+  const oc=document.createElement('option');oc.value='custom';oc.textContent='🔍 Digitar outra cidade...';sel.appendChild(oc);
+  if(selId)for(let i=0;i<sel.options.length;i++)if(sel.options[i].dataset.id===selId){sel.selectedIndex=i;break}
+}
+
+function toggleCity(){document.getElementById('cityBox').style.display=document.getElementById('localSelect').value==='custom'?'flex':'none'}
+
+async function iniciarPrevisao(){
+  const dataStr=document.getElementById('data').value,loc=document.getElementById('localSelect').value;
+  const amb=document.getElementById('ambienteSelect').value,esp=document.getElementById('especieSelect').value;
+  if(!dataStr)return alert('Selecione a data.');
+  document.getElementById('loading').style.display='block';
+  document.getElementById('resultado').style.display='none';
+  let lat,lon,nome;
+  try{
+    if(loc==='custom'){
+      const q=document.getElementById('cityInput').value.trim();
+      if(!q){document.getElementById('loading').style.display='none';return alert('Digite a cidade.')}
+      const r=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=pt&format=json`)).json();
+      if(!r.results||!r.results.length)throw new Error('Cidade não encontrada');
+      lat=r.results[0].latitude;lon=r.results[0].longitude;nome=r.results[0].name;
+    }else{
+      const p=loc.split('|'),c=p[0].split(',');lat=parseFloat(c[0]);lon=parseFloat(c[1]);nome=p[1];
+    }
+    const ck=`${lat.toFixed(2)}_${lon.toFixed(2)}_${dataStr}`;
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,weathercode,surface_pressure,windspeed_10m&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,windspeed_10m_max,weathercode&timezone=America%2FSao_Paulo&start_date=${dataStr}&end_date=${dataStr}`;
+    const w=await(await fetch(url)).json();
+    const cache=JSON.parse(localStorage.getItem(KEY_CACHE)||'{}');cache[ck]=w;localStorage.setItem(KEY_CACHE,JSON.stringify(cache));
+    setBanner('online','🟢 Online: Clima e pressão atualizados.');
+    processar(w,dataStr,nome,amb,esp,lat,lon,false);
+  }catch(e){
+    if(lat!==undefined){
+      const ck=`${lat.toFixed(2)}_${lon.toFixed(2)}_${dataStr}`,cache=JSON.parse(localStorage.getItem(KEY_CACHE)||'{}');
+      if(cache[ck]){setBanner('offline','🟠 Offline (Cache): Previsão salva.');processar(cache[ck],dataStr,nome,amb,esp,lat,lon,false)}
+      else{setBanner('offline','🟡 Modo Offline: Cálculo astronômico e barométrico local.');processar(offlineCalc(lat,lon,dataStr),dataStr,nome,amb,esp,lat,lon,true)}
+    }else alert('Sem sinal para buscar cidade nova.');
+  }finally{document.getElementById('loading').style.display='none'}
+}
+
+function setBanner(t,m){const b=document.getElementById('statusBanner');b.className='status-banner '+(t==='offline'?'status-offline':'status-online');b.textContent=m;b.style.display='block'}
+
+function offlineCalc(lat,lon,ds){
+  const d=new Date(ds+'T12:00:00'),dy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
+  const dec=23.44*Math.sin((2*Math.PI/365)*(dy-81))*Math.PI/180,lr=lat*Math.PI/180;
+  const H=Math.acos(Math.max(-1,Math.min(1,-Math.tan(lr)*Math.tan(dec))))*180/Math.PI/15;
+  const md=12-(lon+45)/15,fmt=v=>`${String(Math.floor(v)).padStart(2,'0')}:${String(Math.round((v%1)*60)).padStart(2,'0')}`;
+  const pr=[],tp=[],vn=[];
+  for(let h=0;h<24;h++){pr.push(Number((1013.5+1.4*Math.cos((h-10)*Math.PI/6)).toFixed(1)));tp.push(27);vn.push(12)}
+  return{daily:{sunrise:[`${ds}T${fmt(md-H)}`],sunset:[`${ds}T${fmt(md+H)}`],temperature_2m_max:[31],temperature_2m_min:[21],precipitation_probability_max:[15],windspeed_10m_max:[14],weathercode:[1]},hourly:{surface_pressure:pr,temperature_2m:tp,windspeed_10m:vn}};
+}
+
+function processar(data,ds,nome,amb,esp,lat,lon,isOff){
+  const lua=calcLua(new Date(ds+'T12:00:00'));
+  const nh=data.daily.sunrise[0].split('T')[1],ph=data.daily.sunset[0].split('T')[1];
+  const nd=parseInt(nh)+parseInt(nh.split(':')[1])/60,pd=parseInt(ph)+parseInt(ph.split(':')[1])/60;
+  const pr=data.hourly.surface_pressure,vn=data.hourly.windspeed_10m,at=[];
+  for(let h=0;h<24;h++){
+    let s=38,dn=Math.abs(h-nd),dp=Math.abs(h-pd);
+    if(esp==='tucunare'){if(dn<=1.8)s+=30;else if(dn<=3.5)s+=16;if(dp<=1.8)s+=32;else if(dp<=3.5)s+=18}
+    else if(esp==='traira'){if(dp<=2.5||(h>=19&&h<=22))s+=32;if(dn<=2)s+=24}
+    else if(esp==='dourado'){if(dn<=2.5)s+=28;if(dp<=2.5)s+=28;if(amb==='rio')s+=8}
+    else{if((h>=7&&h<=10)||(h>=15&&h<=18))s+=27}
+    if(lua.il>=85||lua.il<=15)s+=8;
+    const dP=pr[h]-(h>=3?pr[h-3]:pr[0]);
+    if(dP<=-1.5)s+=14;else if(dP>=2)s-=14;else if(Math.abs(dP)<1&&pr[h]>=1010&&pr[h]<=1018)s+=6;
+    if(vn[h]>26)s-=10;
+    at.push(Math.min(98,Math.max(15,Math.round(s))));
+  }
+  const top=[...at].sort((a,b)=>b-a).slice(0,6),nota=Math.round(top.reduce((a,b)=>a+b,0)/6);
+  const hAgora=new Date().getHours();
+  contextoAtual={local:nome,pressao:pr[hAgora]||pr[12],lua:`${lua.nome} (${lua.il}%)`,lat,lon,nota,sol:`${nh} / ${ph}`};
+
+  const nEl=document.getElementById('notaDia');nEl.textContent=nota;
+  nEl.style.color=nota>=80?'#4ade80':nota>=65?'#38bdf8':nota>=50?'#fbbf24':'#f87171';
+  document.getElementById('classDia').textContent=nota>=80?'Excelente':nota>=65?'Boa':nota>=50?'Razoável':'Difícil';
+  document.getElementById('tempDia').textContent=`${Math.round(data.daily.temperature_2m_min[0])}°/${Math.round(data.daily.temperature_2m_max[0])}°C`;
+  document.getElementById('climaDesc').textContent=isOff?'📡 Estimativa Offline':wDesc(data.daily.weathercode[0]);
+  document.getElementById('ventoChuva').textContent=isOff?'Sem internet':`💧${data.daily.precipitation_probability_max[0]}% • 💨${Math.round(data.daily.windspeed_10m_max[0])}km/h`;
+  document.getElementById('solInfo').innerHTML=`🌅 <strong>${nh}</strong> • 🌇 <strong>${ph}</strong>`;
+  document.getElementById('luaInfo').innerHTML=`🌙 ${lua.nome} (${lua.il}%)`;
+
+  const hm=at.map((v,i)=>({h:i,s:v}));
+  const tm=hm.filter(x=>x.h>=5&&x.h<=11).sort((a,b)=>b.s-a.s).slice(0,3).sort((a,b)=>a.h-b.h);
+  const tt=hm.filter(x=>x.h>=12&&x.h<=23).sort((a,b)=>b.s-a.s).slice(0,3).sort((a,b)=>a.h-b.h);
+  document.getElementById('hManha').innerHTML=tm.map(x=>`<div class="hbox m"><strong>${String(x.h).padStart(2,'0')}:00–${String(x.h+1).padStart(2,'0')}:00</strong><span>${x.s}% • ${pr[x.h]}hPa</span></div>`).join('');
+  document.getElementById('hTarde').innerHTML=tt.map(x=>`<div class="hbox"><strong>${String(x.h).padStart(2,'0')}:00–${String((x.h+1)%24).padStart(2,'0')}:00</strong><span>${x.s}% • ${pr[x.h]}hPa</span></div>`).join('');
+
+  drawSvg(at,pr);
+  const tend=(pr[17]-pr[6]).toFixed(1);
+  document.getElementById('analiseTexto').innerHTML=`<p><strong>Tendência Barométrica (${tend>0?'+':''}${tend} hPa):</strong> ${tend<=-2?'Queda forte: peixe ativo caçando antes da mudança do tempo.':tend>=2?'Alta súbita: peixe mais manhoso no fundo/estruturas.':'Pressão estável: picos concentrados no amanhecer e entardecer.'}</p><p style="margin-top:5px"><strong>Dica (${esp.toUpperCase()}):</strong> ${esp==='tucunare'?'Zaras e sticks nos picos de luz; meia-água ou jig head se o vento subir.':esp==='traira'?'Frogs na vegetação rasa ou soft baits pausados no fundo.':esp==='dourado'?'Meia-água de barbela média nas saídas de corredeira e corixos.':'Linha fina, boia sensível e ceva constante no fundo.'}</p>`;
+  document.getElementById('resultado').style.display='block';
+}
+
+function drawSvg(at,pr){
+  const W=700,H=210,pL=38,pR=44,pT=15,pB=28,pw=W-pL-pR,ph=H-pT-pB;
+  const pMin=Math.floor(Math.min(...pr)-1),pMax=Math.ceil(Math.max(...pr)+1),pRng=Math.max(2,pMax-pMin);
+  const gx=i=>pL+(i/23)*pw,gya=v=>pT+ph-(v/100)*ph,gyp=v=>pT+ph-((v-pMin)/pRng)*ph;
+  let pa='',pp='',xl='',gl='';
+  for(let i=0;i<24;i++){
+    pa+=(i===0?'M':'L')+`${gx(i)},${gya(at[i])} `;
+    pp+=(i===0?'M':'L')+`${gx(i)},${gyp(pr[i])} `;
+    if(i%2===0)xl+=`<text x="${gx(i)}" y="${H-8}" fill="#94a3b8" font-size="10" text-anchor="middle">${String(i).padStart(2,'0')}h</text>`;
+  }
+  for(let g=0;g<=4;g++){
+    const y=pT+(g/4)*ph;
+    gl+=`<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="rgba(255,255,255,.08)"/><text x="${pL-5}" y="${y+3}" fill="#38bdf8" font-size="9" text-anchor="end">${100-g*25}%</text><text x="${W-pR+5}" y="${y+3}" fill="#fb923c" font-size="9">${(pMax-(g/4)*pRng).toFixed(1)}</text>`;
+  }
+  document.getElementById('chartContainer').innerHTML=`<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${gl}${xl}<path d="${pa}" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="${pp}" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="5,4"/></svg>`;
+}
+
+// CÂMERA COM CARIMBO GPS
+function abrirCameraComGps(){
+  document.getElementById('camStatus').textContent='📡 Buscando GPS do aparelho antes de abrir câmera...';
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      p=>{camGpsAtual={lat:p.coords.latitude.toFixed(6),lon:p.coords.longitude.toFixed(6)};document.getElementById('camInput').click()},
+      ()=>{camGpsAtual=null;document.getElementById('camInput').click()},
+      {enableHighAccuracy:true,timeout:4000}
+    );
+  }else{document.getElementById('camInput').click()}
+}
+
+function processarFotoCarimbo(ev){
+  const file=ev.target.files[0];if(!file)return;
+  document.getElementById('camStatus').textContent='⏳ Aplicando carimbo Pescadores do Bandarro...';
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.getElementById('fotoCanvas');
+      const maxW=1280;
+      const scale=img.width>maxW?maxW/img.width:1;
+      canvas.width=Math.round(img.width*scale);
+      canvas.height=Math.round(img.height*scale);
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+      const boxH=Math.max(115,Math.round(canvas.height*0.18));
+      ctx.fillStyle='rgba(10, 20, 32, 0.78)';
+      ctx.fillRect(0,canvas.height-boxH,canvas.width,boxH);
+      ctx.fillStyle='#38bdf8';
+      ctx.fillRect(0,canvas.height-boxH,8,boxH);
+
+      const pad=Math.round(canvas.width*0.025);
+      const fTitle=Math.max(18,Math.round(boxH*0.24));
+      const fSub=Math.max(13,Math.round(boxH*0.17));
+
+      const agora=new Date();
+      const dtStr=agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      const latUse=camGpsAtual?camGpsAtual.lat:contextoAtual.lat;
+      const lonUse=camGpsAtual?camGpsAtual.lon:contextoAtual.lon;
+      const peixeTxt=document.getElementById('camInfoPeixe').value.trim();
+      const iscaTxt=document.getElementById('camInfoIsca').value.trim();
+
+      ctx.fillStyle='#38bdf8';
+      ctx.font=`bold ${fTitle}px sans-serif`;
+      ctx.fillText('🎣 PESCADORES DO BANDARRO',pad,canvas.height-boxH+fTitle+10);
+
+      ctx.fillStyle='#f8fafc';
+      ctx.font=`${fSub}px sans-serif`;
+      ctx.fillText(`📍 ${contextoAtual.local} | GPS: ${latUse}, ${lonUse}`,pad,canvas.height-boxH+fTitle+fSub+18);
+      ctx.fillText(`📅 ${dtStr} | 🧭 ${contextoAtual.pressao} hPa | 🌙 ${contextoAtual.lua}`,pad,canvas.height-boxH+fTitle+(fSub*2)+26);
+      if(peixeTxt||iscaTxt){
+        ctx.fillStyle='#fde047';
+        ctx.fillText(`🐟 ${peixeTxt||'Captura'} ${iscaTxt?'• Isca: '+iscaTxt:''}`,pad,canvas.height-boxH+fTitle+(fSub*3)+34);
+      }
+
+      const dataUrl=canvas.toDataURL('image/jpeg',0.9);
+      const prev=document.getElementById('fotoPreview');
+      prev.src=dataUrl;prev.style.display='block';
+      const btnDown=document.getElementById('btnBaixarFoto');
+      btnDown.href=dataUrl;
+      btnDown.download=`bandarro_${Date.now()}.jpg`;
+      document.getElementById('camSaveActions').style.display='flex';
+      document.getElementById('camStatus').textContent='✅ Carimbo aplicado! Toque em "Baixar Foto na Galeria".';
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function enviarFotoParaDiario(){
+  const p=document.getElementById('camInfoPeixe').value.trim();
+  const i=document.getElementById('camInfoIsca').value.trim();
+  if(p)document.getElementById('capMedida').value=p;
+  if(i)document.getElementById('capIsca').value=i;
+  if(camGpsAtual){
+    capCoordTemp=camGpsAtual;
+    document.getElementById('capGpsStatus').textContent=`📍 GPS da foto anexado: ${camGpsAtual.lat}, ${camGpsAtual.lon}`;
+  }
+  abrirAba('aba-diario');
+}
+
+// DIÁRIO DE CAPTURAS
+function gpsParaCaptura(){
+  if(!navigator.geolocation)return alert('GPS indisponível.');
+  navigator.geolocation.getCurrentPosition(p=>{
+    capCoordTemp={lat:p.coords.latitude.toFixed(6),lon:p.coords.longitude.toFixed(6)};
+    document.getElementById('capGpsStatus').textContent=`📍 GPS anexado: ${capCoordTemp.lat}, ${capCoordTemp.lon}`;
+  },()=>alert('Ative a localização do celular.'),{enableHighAccuracy:true});
+}
+
+function salvarCaptura(){
+  const esp=document.getElementById('capEspecie').value;
+  const med=document.getElementById('capMedida').value.trim()||'Não informado';
+  const isca=document.getElementById('capIsca').value.trim()||'Não informada';
+  const cor=document.getElementById('capCor').value.trim()||'Geral';
+  const lista=getStorage(KEY_CAP);
+  const agora=new Date();
+  lista.unshift({
+    id:'c_'+Date.now(),especie:esp,medida:med,isca,cor,
+    data:agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    local:contextoAtual.local,pressao:contextoAtual.pressao,lua:contextoAtual.lua,
+    lat:capCoordTemp?capCoordTemp.lat:contextoAtual.lat,lon:capCoordTemp?capCoordTemp.lon:contextoAtual.lon
+  });
+  setStorage(KEY_CAP,lista);
+  document.getElementById('capMedida').value='';document.getElementById('capIsca').value='';document.getElementById('capCor').value='';
+  document.getElementById('capGpsStatus').textContent='';capCoordTemp=null;
+  renderDiario();alert('Captura registrada no Diário!');
+}
+
+function excluirCaptura(id){setStorage(KEY_CAP,getStorage(KEY_CAP).filter(x=>x.id!==id));renderDiario()}
+
+function renderDiario(){
+  const lista=getStorage(KEY_CAP);
+  const topEsp=lista.length?Object.entries(lista.reduce((a,c)=>{a[c.especie]=(a[c.especie]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1])[0][0]:'--';
+  const topIsca=lista.length?Object.entries(lista.reduce((a,c)=>{a[c.isca]=(a[c.isca]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1])[0][0]:'--';
+  document.getElementById('diarioStats').innerHTML=`
+    <div class="stat-pill"><strong>${lista.length}</strong><span>Peixes</span></div>
+    <div class="stat-pill"><strong style="font-size:.92rem">${topEsp}</strong><span>Mais Fisgado</span></div>
+    <div class="stat-pill"><strong style="font-size:.92rem">${topIsca}</strong><span>Top Isca</span></div>`;
+  const el=document.getElementById('listaCapturas');
+  if(!lista.length){el.innerHTML='<span style="color:#64748b;font-size:.84rem">Nenhuma captura registrada ainda.</span>';return}
+  el.innerHTML=lista.map(c=>`
+    <div class="item-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="color:#38bdf8;font-size:.95rem">🐟 ${c.especie} (${c.medida})</strong>
+        <span style="font-size:.74rem;color:#94a3b8">${c.data}</span>
+      </div>
+      <div style="margin-top:4px;color:#e2e8f0">🎣 Isca: <strong>${c.isca}</strong> • 🎨 ${c.cor}</div>
+      <div style="margin-top:3px;font-size:.76rem;color:#94a3b8">📍 ${c.local} | 🧭 ${c.pressao} hPa | 🌙 ${c.lua}</div>
+      <div class="row-btns">
+        <a class="btn-sm bg-green" href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}" target="_blank">🗺️ Ver no Maps</a>
+        <button class="btn-sm bg-del" onclick="excluirCaptura('${c.id}')">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+// COMPARTILHAR WHATSAPP & BACKUP
+function compartilharPrevisaoWhatsApp(){
+  const txt=`🎣 *PESCADORES DO BANDARRO* 🎣\n📍 *Local:* ${contextoAtual.local}\n📊 *Índice de Pesca:* ${contextoAtual.nota}/100\n🌅 *Sol:* ${contextoAtual.sol}\n🌙 *Lua:* ${contextoAtual.lua}\n🧭 *Pressão:* ${contextoAtual.pressao} hPa\n🗺️ *Mapa:* https://www.google.com/maps/search/?api=1&query=${contextoAtual.lat},${contextoAtual.lon}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank');
+}
+
+function compartilharDiarioWhatsApp(){
+  const lista=getStorage(KEY_CAP);
+  if(!lista.length)return alert('Registre pelo menos uma captura antes de compartilhar.');
+  const ultimas=lista.slice(0,5).map(c=>`• *${c.especie}* (${c.medida}) - Isca: ${c.isca} [${c.local}]`).join('\n');
+  const txt=`🏆 *DIÁRIO - PESCADORES DO BANDARRO*\nTotal registrado: *${lista.length} peixes*\n\n*Últimas capturas:*\n${ultimas}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank');
+}
+
+function exportarBackup(){
+  const dados={app:'Pescadores do Bandarro',dataExportacao:new Date().toISOString(),pontos:getStorage(KEY_GPS),capturas:getStorage(KEY_CAP)};
+  const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`backup_pescadores_bandarro_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importarBackup(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(Array.isArray(d.pontos))setStorage(KEY_GPS,d.pontos);
+      if(Array.isArray(d.capturas))setStorage(KEY_CAP,d.capturas);
+      carregarLocais();renderDiario();renderGps();
+      alert('Backup restaurado com sucesso!');
+    }catch(err){alert('Arquivo de backup inválido.')}
+  };
+  r.readAsText(f);
+}
+
+// MEUS GPS & BÚSSOLA OFFLINE
+function capturarGps(){
+  if(!navigator.geolocation)return alert('GPS indisponível.');
+  navigator.geolocation.getCurrentPosition(p=>{
+    document.getElementById('gpsLat').value=p.coords.latitude.toFixed(6);
+    document.getElementById('gpsLon').value=p.coords.longitude.toFixed(6);
+    if(!document.getElementById('gpsNome').value)document.getElementById('gpsNome').value='Pesqueiro '+new Date().toLocaleDateString('pt-BR');
+  },()=>alert('Ative o GPS do Android.'),{enableHighAccuracy:true});
+}
+
+function salvarGps(){
+  const nome=document.getElementById('gpsNome').value.trim(),lat=parseFloat(document.getElementById('gpsLat').value),lon=parseFloat(document.getElementById('gpsLon').value);
+  if(!nome||isNaN(lat)||isNaN(lon))return alert('Preencha nome, latitude e longitude.');
+  const lista=getStorage(KEY_GPS),id='g_'+Date.now();
+  lista.unshift({id,nome,lat,lon});setStorage(KEY_GPS,lista);
+  document.getElementById('gpsNome').value='';document.getElementById('gpsLat').value='';document.getElementById('gpsLon').value='';
+  carregarLocais(id);renderGps();alert('Ponto salvo!');
+}
+
+function excluirGps(id){setStorage(KEY_GPS,getStorage(KEY_GPS).filter(x=>x.id!==id));carregarLocais();renderGps()}
+
+function abrirNoMaps(lat,lon){window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lon}`,'_blank')}
+
+function renderGps(){
+  const lista=getStorage(KEY_GPS),el=document.getElementById('listaGps');
+  const todos=[...lista.map(x=>({...x,fav:true})),...PONTOS_BASE.map(x=>({...x,fav:false}))];
+  el.innerHTML=todos.map(p=>`
+    <div class="item-box">
+      <div onclick="abrirNoMaps(${p.lat},${p.lon})" style="cursor:pointer">
+        <strong style="color:${p.fav?'#fde047':'#38bdf8'}">${p.fav?'⭐ ':''}${p.nome}</strong>
+        <div style="font-size:.76rem;color:#94a3b8;margin-top:2px">📍 ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} (Toque para abrir no Maps)</div>
+      </div>
+      <div class="row-btns">
+        <button class="btn-sm bg-green" onclick="abrirNoMaps(${p.lat},${p.lon})">🗺️ Google Maps</button>
+        <button class="btn-sm bg-amber" onclick="iniciarBussola(${p.lat},${p.lon},'${p.nome}')">🧭 Bússola Offline</button>
+        ${p.fav?`<button class="btn-sm bg-del" onclick="excluirGps('${p.id}')">Excluir</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function iniciarBussola(lat,lon,nome){
+  if(!navigator.geolocation)return alert('GPS indisponível.');
+  destinoBussola={lat,lon,nome};
+  document.getElementById('compassBox').style.display='block';
+  document.getElementById('compassTarget').textContent=nome;
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(watchId)navigator.geolocation.clearWatch(watchId);
+  watchId=navigator.geolocation.watchPosition(pos=>{
+    const lat1=pos.coords.latitude*Math.PI/180,lon1=pos.coords.longitude*Math.PI/180;
+    const lat2=destinoBussola.lat*Math.PI/180,lon2=destinoBussola.lon*Math.PI/180;
+    const dLat=lat2-lat1,dLon=lon2-lon1;
+    const a=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+    const dist=6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    const y=Math.sin(dLon)*Math.cos(lat2),x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLon);
+    const rumo=(Math.atan2(y,x)*180/Math.PI+360)%360;
+    const rot=(rumo-headingAtual+360)%360;
+    document.getElementById('compassArrow').style.transform=`rotate(${rot}deg)`;
+    document.getElementById('compassDist').textContent=dist>=1000?`${(dist/1000).toFixed(2)} km`:`${Math.round(dist)} metros`;
+    document.getElementById('compassInfo').textContent=`Rumo: ${Math.round(rumo)}° • Precisão: ±${Math.round(pos.coords.accuracy)}m`;
+  },()=>document.getElementById('compassDist').textContent='Aguardando sinal GPS...',{enableHighAccuracy:true});
+}
+
+function pararBussola(){if(watchId)navigator.geolocation.clearWatch(watchId);watchId=null;document.getElementById('compassBox').style.display='none'}
+
+window.addEventListener('deviceorientationabsolute',e=>{if(e.alpha!==null)headingAtual=360-e.alpha},true);
+window.addEventListener('deviceorientation',e=>{if(e.webkitCompassHeading)headingAtual=e.webkitCompassHeading},true);
+
+function calcLua(d){
+  let a=d.getFullYear(),m=d.getMonth()+1;const dia=d.getDate();
+  if(m<3){a--;m+=12}++m;
+  let jd=(365.25*a+30.6*m+dia-694039.09)/29.5305882;jd-=parseInt(jd);
+  let b=Math.round(jd*8);if(b>=8)b=0;
+  const f=['Lua Nova','Lua Crescente','Quarto Crescente','Gibosa Crescente','Lua Cheia','Gibosa Minguante','Quarto Minguante','Lua Minguante'];
+  return{nome:f[b],il:Math.round(((1-Math.cos(jd*2*Math.PI))/2)*100)};
+}
+
+function wDesc(c){return({0:'☀️ Limpo',1:'🌤️ Poucas nuvens',2:'⛅ Parcialmente nublado',3:'☁️ Nublado',61:'🌧️ Chuva fraca',63:'🌧️ Chuva moderada',80:'🌦️ Pancadas',95:'⛈️ Trovoadas'})[c]||'🌤️ Variável'}
+
+carregarLocais();
+window.onload=iniciarPrevisao;
+</script>
+</body>
+</html>
